@@ -48,6 +48,33 @@ class CheckerTests(unittest.TestCase):
         ref = "Refunds will not be issued."
         self.assertEqual(next(check(ref, "Refunds won't be issued."))[1], "supported")
 
+    def verdict(self, ref, answer):
+        return next(check(ref, answer))[1]
+
+    def test_dropped_condition_is_not_supported(self):
+        for ref, answer in [("Plans renew unless paused.", "Plans renew."),
+                            ("Trainers are available only on weekends.", "Trainers are available."),
+                            ("Customers can return unused items.", "Customers can return items.")]:
+            self.assertEqual(self.verdict(ref, answer), "unsupported", answer)
+
+    def test_reordered_words_are_not_supported(self):
+        ref = "Bookings are credited to the account."
+        self.assertEqual(self.verdict(ref, "The account is credited to bookings."), "unsupported")
+
+    def test_before_and_after_contradict(self):
+        ref = "Guests sign before entering."
+        self.assertEqual(self.verdict(ref, "Guests sign after entering."), "contradicted")
+
+    def test_plural_and_verb_s_match(self):
+        ref = "The studio does not sell day passes."
+        self.assertEqual(self.verdict(ref, "The studio sells day passes."), "contradicted")
+
+    def test_no_stress_mutant_is_approved(self):
+        from stress import run
+        total, passed = run("Refunds are paid only after inspection within 5 days.")
+        self.assertGreater(total, 3)
+        self.assertEqual(passed, [])
+
 
 if __name__ == "__main__":
     unittest.main()

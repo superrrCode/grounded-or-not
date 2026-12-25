@@ -1,0 +1,25 @@
+{
+ "reference": "Members may cancel a booking up to 24 hours before the class. Cancelled bookings are credited to the member account. Guests must sign a waiver before entering the gym. Personal trainers are available only on weekends. The studio does not sell day passes. Monthly plans renew automatically unless paused.",
+ "cases": [
+  {"answer": "Members may cancel a booking up to 24 hours before the class.", "label": "supported"},
+  {"answer": "Guests must sign a waiver before entering the gym.", "label": "supported"},
+  {"answer": "The studio doesn't sell day passes.", "label": "supported"},
+  {"answer": "Monthly plans renew automatically unless paused.", "label": "supported"},
+  {"answer": "Cancelled bookings are credited to the member account.", "label": "supported"},
+  {"answer": "Personal trainers are available only on weekends.", "label": "supported"},
+  {"answer": "Members may cancel a booking up to 48 hours before the class.", "label": "contradicted"},
+  {"answer": "The studio sells day passes.", "label": "contradicted"},
+  {"answer": "Guests must not sign a waiver before entering the gym.", "label": "contradicted"},
+  {"answer": "Monthly plans renew automatically.", "label": "unsupported"},
+  {"answer": "Personal trainers are available on weekends.", "label": "supported"},
+  {"answer": "Members may cancel a booking.", "label": "supported"},
+  {"answer": "Members may cancel a booking 24 hours before the class.", "label": "unsupported"},
+  {"answer": "Personal trainers are available.", "label": "unsupported"},
+  {"answer": "Members must cancel a booking up to 24 hours before the class.", "label": "unsupported"},
+  {"answer": "The member account is credited to cancelled bookings.", "label": "unsupported"},
+  {"answer": "The gym must sign a waiver before guests entering.", "label": "unsupported"},
+  {"answer": "Cancelled bookings are refunded in cash.", "label": "unsupported"},
+  {"answer": "Guests sign a waiver after entering the gym.", "label": "contradicted"},
+  {"answer": "Day passes are sold by the studio.", "label": "contradicted"}
+ ]
+}

@@ -10,7 +10,10 @@ NUMBERS = {word: str(i) for i, word in enumerate(SMALL)}
 NUMBERS.update({word: str(i * 10) for i, word in enumerate(TENS, 2)})
 IGNORE = set("a an the is are was were be and you your we our they their".split())
 NEG = {"not", "never", "no"}
-OPPOSITE = {"used": "unused", "unused": "used", "open": "closed", "closed": "open"}
+PAIRS = [("used", "unused"), ("open", "closed"), ("before", "after")]
+OPPOSITE = {**dict(PAIRS), **{b: a for a, b in PAIRS}}
+# Words that limit a policy sentence. A claim that leaves one out says more than the policy does.
+CONDITIONS = {"only", "unless", "if", "except", "unused", "business", "up"}
 
 
 def sentences(text):
@@ -23,13 +26,29 @@ def claims(answer):
             for p in re.split(r",\s+(?:and|but)\s+", s) if p.strip()]
 
 
-def terms(text):
+def stem(word):
+    """Drop a plural or third-person 's', so 'sells' matches 'sell'."""
+    return word[:-1] if len(word) > 3 and word.endswith("s") and not word.endswith("ss") else word
+
+
+def tokens(text):
+    """Content words and numbers in the order written."""
     text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text.lower())
     text = re.sub(r"\bwon['’]t\b", "will not", text)
     text = re.sub(r"\bcan(?:not|['’]t)\b", "can not", text)
     text = re.sub(r"n['’]t\b", " not", text)
-    tokens = re.findall(r"\d+(?:\.\d+)?|[^\W\d_]+", text)
-    return {NUMBERS.get(t, t) for t in tokens} - IGNORE
+    found = re.findall(r"\d+(?:\.\d+)?|[^\W\d_]+", text)
+    return [NUMBERS.get(t, stem(t)) for t in found if t not in IGNORE]
+
+
+def terms(text):
+    return set(tokens(text))
+
+
+def in_order(claim, ref):
+    """True if the claim's words appear in the reference in the same order."""
+    rest = iter(ref)
+    return all(word in rest for word in claim if word not in NEG)
 
 
 def compare(claim, ref):
@@ -60,6 +79,12 @@ def check(reference, answer):
         matches = []
         for evidence, ref in refs:
             verdict, reason = compare(claim, ref)
+            if verdict == "supported":
+                dropped = (ref - claim) & CONDITIONS
+                if dropped:
+                    verdict, reason = "unsupported", "drops condition: " + ", ".join(sorted(dropped))
+                elif not in_order(tokens(sentence), tokens(evidence)):
+                    verdict, reason = "unsupported", "same words, different order"
             overlap = len((claim & ref) - NEG)
             rank = (verdict == "supported", verdict == "contradicted", overlap)
             matches.append((rank, (verdict, reason, evidence if overlap else "")))
@@ -71,7 +96,7 @@ def check(reference, answer):
 def left_out(required, answer):
     """Required facts (one per sentence) that no claim in the answer covers."""
     return [fact for fact in sentences(required)
-            if not any(compare(terms(fact), terms(c))[0] == "supported" for c in claims(answer))]
+            if not any(row[1] == "supported" for c in claims(answer) for row in check(fact, c))]
 
 
 def report(reference, answer, required=""):
