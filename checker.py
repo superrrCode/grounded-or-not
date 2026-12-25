@@ -24,7 +24,9 @@ def claims(answer):
 
 
 def terms(text):
-    text = re.sub(r"\bcan(?:not|['’]t)\b", "can not", text.lower())
+    text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text.lower())
+    text = re.sub(r"\bwon['’]t\b", "will not", text)
+    text = re.sub(r"\bcan(?:not|['’]t)\b", "can not", text)
     text = re.sub(r"n['’]t\b", " not", text)
     tokens = re.findall(r"\d+(?:\.\d+)?|[^\W\d_]+", text)
     return {NUMBERS.get(t, t) for t in tokens} - IGNORE
