@@ -1,0 +1,17 @@
+[
+  {"reference": "Returns are accepted within 30 days.",
+   "answer": "Returns are accepted within thirty days.",
+   "expected": ["supported"]},
+  {"reference": "Returns are accepted within 30 days.",
+   "answer": "Returns are accepted within 30 days for a full refund.",
+   "expected": ["unsupported"]},
+  {"reference": "Shipping is free. Returns are accepted.",
+   "answer": "Returns are accepted. Shipping is free worldwide.",
+   "expected": ["supported", "unsupported"]},
+  {"reference": "Items must be unused. Returns expire after 30 days.",
+   "answer": "Items must be used. Returns expire after sixty days.",
+   "expected": ["contradicted", "contradicted"]},
+  {"reference": "Shipping is free.",
+   "answer": "Mars has two moons.",
+   "expected": ["unsupported"]}
+]

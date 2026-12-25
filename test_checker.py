@@ -1,0 +1,34 @@
+import json
+import unittest
+from pathlib import Path
+
+from checker import check
+
+
+class CheckerTests(unittest.TestCase):
+    def test_examples(self):
+        path = Path(__file__).with_name("examples.json")
+        for case in json.loads(path.read_text(encoding="utf-8")):
+            with self.subTest(answer=case["answer"]):
+                rows = check(case["reference"], case["answer"])
+                self.assertEqual([row[1] for row in rows], case["expected"])
+
+    def test_negation(self):
+        for a, b in [("Shipping is free.", "Shipping isn't free."),
+                     ("Items can ship.", "Items can't ship."),
+                     ("Returns are not allowed.", "Returns are allowed.")]:
+            self.assertEqual(next(check(a, b))[1], "contradicted")
+
+    def test_no_pooling(self):
+        ref = "Returns are accepted. Exchanges qualify for a full refund."
+        answer = "Returns are accepted for a full refund."
+        self.assertEqual(next(check(ref, answer))[1], "unsupported")
+
+    def test_pronoun_does_not_block_support(self):
+        ref = "Customers can return unused items within 30 days."
+        answer = "You can return unused items within 30 days."
+        self.assertEqual(next(check(ref, answer))[1], "supported")
+
+
+if __name__ == "__main__":
+    unittest.main()
