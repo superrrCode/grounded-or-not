@@ -39,6 +39,15 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual([c["verdict"] for c in result["claims"]], ["supported", "unsupported"])
         self.assertEqual(result["overall"], "partly supported")
 
+    def test_thousands_separator_is_one_number(self):
+        ref = "The limit is 1,000 dollars."
+        self.assertEqual(next(check(ref, "The limit is 1 dollars."))[1], "contradicted")
+        self.assertEqual(next(check(ref, "The limit is 1000 dollars."))[1], "supported")
+
+    def test_wont_reads_as_will_not(self):
+        ref = "Refunds will not be issued."
+        self.assertEqual(next(check(ref, "Refunds won't be issued."))[1], "supported")
+
 
 if __name__ == "__main__":
     unittest.main()
