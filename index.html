@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grounded or not</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:32px auto;padding:0 16px;color:#111}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px}
+button{font:inherit;padding:8px 18px;margin-top:12px}
+.row{border-left:4px solid;padding:4px 12px;margin:12px 0}
+.supported{border-color:#197a3e}.contradicted{border-color:#b42318}
+.unsupported,.left{border-color:#b7791f}
+small{color:#555}
+</style>
+<h1>Grounded or not</h1>
+<p>Checks which claims in an AI answer a reference text supports. It runs the repository's
+<code>checker.py</code> in your browser; nothing you type is sent anywhere.</p>
+<label>Reference<textarea id="ref" rows="4">Customers can return unused items within 30 days of delivery. Gift cards cannot be refunded.</textarea></label>
+<label>AI answer<textarea id="ans" rows="3">You can return unused items within thirty days, and gift cards can be refunded.</textarea></label>
+<label>Facts the answer must include (optional)<textarea id="req" rows="2">Gift cards cannot be refunded.</textarea></label>
+<button id="go" disabled>Loading Python...</button>
+<div id="out" aria-live="polite"></div>
+<p><small>Word-rule checker: it rejects some valid rewordings and misses swapped roles.
+<a href="https://github.com/superrrCode/grounded-or-not">Code and known limits</a></small></p>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+function add(cls, title, detail) {
+  const d = document.createElement("div"); d.className = "row " + cls;
+  const b = document.createElement("strong"); b.textContent = title; d.append(b);
+  if (detail) { const s = document.createElement("small"); s.textContent = detail; d.append(document.createElement("br"), s); }
+  $("out").append(d);
+}
+(async () => {
+  try {
+    const py = await loadPyodide();
+    const res = await fetch("checker.py");
+    if (!res.ok) throw new Error("checker.py did not load");
+    py.FS.writeFile("checker.py", await res.text());
+    const run = py.runPython("import json, checker\nlambda a, b, c: json.dumps(checker.report(a, b, c))");
+    $("go").textContent = "Check"; $("go").disabled = false;
+    $("go").onclick = () => {
+      const r = JSON.parse(run($("ref").value, $("ans").value, $("req").value));
+      $("out").replaceChildren();
+      const h = document.createElement("h2"); h.textContent = "Overall: " + r.overall; $("out").append(h);
+      r.claims.forEach(c => add(c.verdict, c.verdict + ": " + c.claim, c.reason + (c.evidence ? " | reference: " + c.evidence : "")));
+      r.left_out.forEach(f => add("left", "left out: " + f));
+    };
+  } catch (e) { $("go").textContent = "Could not load: " + e.message; }
+})();
+</script>

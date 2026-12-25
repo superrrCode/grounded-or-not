@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from checker import check
+from checker import check, left_out, report
 
 
 class CheckerTests(unittest.TestCase):
@@ -28,6 +28,16 @@ class CheckerTests(unittest.TestCase):
         ref = "Customers can return unused items within 30 days."
         answer = "You can return unused items within 30 days."
         self.assertEqual(next(check(ref, answer))[1], "supported")
+
+    def test_left_out_fact_is_flagged(self):
+        required = "Returns expire after 30 days. Shipping fees are not refunded."
+        answer = "Returns expire after thirty days."
+        self.assertEqual(left_out(required, answer), ["Shipping fees are not refunded."])
+
+    def test_compound_sentence_is_judged_in_halves(self):
+        result = report("Shipping is free.", "Shipping is free, and returns are instant.")
+        self.assertEqual([c["verdict"] for c in result["claims"]], ["supported", "unsupported"])
+        self.assertEqual(result["overall"], "partly supported")
 
 
 if __name__ == "__main__":

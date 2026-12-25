@@ -1,4 +1,5 @@
 import argparse
+import json
 import re
 from pathlib import Path
 
@@ -14,6 +15,12 @@ OPPOSITE = {"used": "unused", "unused": "used", "open": "closed", "closed": "ope
 
 def sentences(text):
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+|[;\n]+", text) if s.strip()]
+
+
+def claims(answer):
+    """Sentences, also split at ', and' / ', but' so a half-true sentence is judged in halves."""
+    return [p.strip() for s in sentences(answer)
+            for p in re.split(r",\s+(?:and|but)\s+", s) if p.strip()]
 
 
 def terms(text):
@@ -46,7 +53,7 @@ def compare(claim, ref):
 
 def check(reference, answer):
     refs = [(s, terms(s)) for s in sentences(reference)]
-    for sentence in sentences(answer):
+    for sentence in claims(answer):
         claim = terms(sentence)
         matches = []
         for evidence, ref in refs:
@@ -59,14 +66,53 @@ def check(reference, answer):
         yield sentence, *result
 
 
-if __name__ == "__main__":
+def left_out(required, answer):
+    """Required facts (one per sentence) that no claim in the answer covers."""
+    return [fact for fact in sentences(required)
+            if not any(compare(terms(fact), terms(c))[0] == "supported" for c in claims(answer))]
+
+
+def report(reference, answer, required=""):
+    rows = [dict(zip(("claim", "verdict", "reason", "evidence"), row))
+            for row in check(reference, answer)]
+    good = sum(r["verdict"] == "supported" for r in rows)
+    overall = ("supported" if rows and good == len(rows)
+               else "partly supported" if good else "not supported")
+    return {"overall": overall, "claims": rows, "left_out": left_out(required, answer)}
+
+
+def show(result):
+    print(f"overall: {result['overall']}")
+    for r in result["claims"]:
+        print(f"{r['verdict']} | {r['claim']} | {r['reason']} | {r['evidence'] or '-'}")
+    for fact in result["left_out"]:
+        print(f"left out | {fact}")
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description="Grounded or not")
-    parser.add_argument("reference")
-    parser.add_argument("answer")
-    parser.add_argument("--files", action="store_true")
-    args = parser.parse_args()
-    inputs = [args.reference, args.answer]
+    parser.add_argument("reference", nargs="?")
+    parser.add_argument("answer", nargs="?")
+    parser.add_argument("--files", action="store_true", help="arguments are file paths")
+    parser.add_argument("--required", default="", help="facts the answer must include")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    parser.add_argument("--demo", action="store_true", help="run the example cases")
+    args = parser.parse_args(argv)
+    if args.demo:
+        path = Path(__file__).with_name("examples.json")
+        for case in json.loads(path.read_text(encoding="utf-8")):
+            print(f"\nreference: {case['reference']}")
+            show(report(case["reference"], case["answer"]))
+        return
+    if args.reference is None or args.answer is None:
+        parser.error("give a reference and an answer, or --demo")
+    inputs, required = [args.reference, args.answer], args.required
     if args.files:
         inputs = [Path(p).read_text(encoding="utf-8") for p in inputs]
-    for claim, verdict, reason, evidence in check(*inputs):
-        print(f"{verdict} | {claim} | {reason} | {evidence or '-'}")
+        required = Path(required).read_text(encoding="utf-8") if required else ""
+    result = report(*inputs, required)
+    print(json.dumps(result, indent=2)) if args.json else show(result)
+
+
+if __name__ == "__main__":
+    main()

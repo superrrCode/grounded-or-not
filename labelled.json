@@ -1,0 +1,85 @@
+{
+ "reference": "Customers can return unused items within 30 days of delivery. Refunds are paid within 5 business days. Gift cards cannot be refunded. Shipping fees are not refunded. Store hours are open on weekdays.",
+ "cases": [
+  {
+   "answer": "Customers can return unused items within 30 days of delivery.",
+   "label": "supported"
+  },
+  {
+   "answer": "You can return unused items within thirty days.",
+   "label": "supported"
+  },
+  {
+   "answer": "Refunds are paid within five business days.",
+   "label": "supported"
+  },
+  {
+   "answer": "Gift cards can't be refunded.",
+   "label": "supported"
+  },
+  {
+   "answer": "Shipping fees are not refunded.",
+   "label": "supported"
+  },
+  {
+   "answer": "Gift cards can be refunded.",
+   "label": "contradicted"
+  },
+  {
+   "answer": "Shipping fees are refunded.",
+   "label": "contradicted"
+  },
+  {
+   "answer": "Customers can return used items within 30 days.",
+   "label": "contradicted"
+  },
+  {
+   "answer": "Refunds are paid within 10 business days.",
+   "label": "contradicted"
+  },
+  {
+   "answer": "Customers can return unused items within sixty days.",
+   "label": "contradicted"
+  },
+  {
+   "answer": "Returns come with a free voucher.",
+   "label": "unsupported"
+  },
+  {
+   "answer": "Customers can return unused items within 30 days for a cash bonus.",
+   "label": "unsupported"
+  },
+  {
+   "answer": "The weather is sunny today.",
+   "label": "unsupported"
+  },
+  {
+   "answer": "Refunds are instant.",
+   "label": "unsupported"
+  },
+  {
+   "answer": "You have a month to send back anything unused.",
+   "label": "supported"
+  },
+  {
+   "answer": "Money is returned within 5 business days.",
+   "label": "supported"
+  },
+  {
+   "answer": "Gift cards are non-refundable.",
+   "label": "supported"
+  },
+  {
+   "answer": "Refunds are paid after 5 business days.",
+   "label": "contradicted"
+  },
+  {
+   "answer": "Business days are paid refunds within 5.",
+   "label": "unsupported"
+  },
+  {
+   "answer": "Customers can return items.",
+   "label": "unsupported"
+  }
+ ]
+}
